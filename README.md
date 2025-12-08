@@ -1,4 +1,4 @@
-# StickerSmash — Expo + Neon Todo App
+# Expo + Neon Todo App
 
 Expo Router + React Native todo experience backed by Neon Postgres. Includes hashed auth, session tokens, persistent todos with categories, soft delete/restore, sharing codes, dual-language UI (EN/TR), and pastel light/dark themes.
 
