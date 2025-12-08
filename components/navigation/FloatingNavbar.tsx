@@ -29,6 +29,9 @@ const navItems = [
 
 const AnimatedView = Animated.createAnimatedComponent(View);
 
+/**
+ * FloatingNavbar provides routing shortcuts, theme/locale toggles, and account actions.
+ */
 export default function FloatingNavbar() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -81,6 +84,12 @@ export default function FloatingNavbar() {
   const handleNavigate = (href: string) => {
     router.push(href as any);
     setOpen(false);
+  };
+
+  const handleSignOutAndRedirect = async () => {
+    setOpen(false);
+    await handleSignOut();
+    router.replace("/landing" as any);
   };
 
   return (
@@ -173,7 +182,7 @@ export default function FloatingNavbar() {
               <Pressable
                 style={[styles.actionFilled, pointerStyle ?? {}]}
                 disabled={isLoading}
-                onPress={handleSignOut}
+                onPress={handleSignOutAndRedirect}
               >
                 <Text style={styles.actionFilledText}>{t("nav.signOut")}</Text>
               </Pressable>

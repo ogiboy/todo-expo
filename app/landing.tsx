@@ -1,6 +1,8 @@
+import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   Platform,
   Pressable,
@@ -15,30 +17,30 @@ import { StatusBar } from "expo-status-bar";
 import { useAuth } from "../contexts/AuthContext";
 import { useLocale } from "../contexts/LocaleContext";
 import { useTheme } from "../contexts/ThemeContext";
-
-type LocalTodo = {
-  id: string;
-  title: string;
-};
+import { useTodos } from "../contexts/TodoContext";
 
 export default function LandingScreen() {
   const [title, setTitle] = useState("");
-  const [localTodos, setLocalTodos] = useState<LocalTodo[]>([]);
+  const [saving, setSaving] = useState(false);
   const router = useRouter();
   const { status } = useAuth();
+  const { todos, addTodo, toggleTodoCompletion, trashTodo, loading } = useTodos();
   const { t } = useLocale();
   const { theme } = useTheme();
   const styles = makeStyles(theme);
+  const isAuthenticated = status === "authenticated";
 
   const pointerStyle = Platform.OS === "web" ? ({ cursor: "pointer" } as const) : null;
 
-  const handleAddLocal = () => {
-    if (!title.trim()) return;
-    setLocalTodos((prev) => [
-      { id: Date.now().toString(), title: title.trim() },
-      ...prev,
-    ]);
-    setTitle("");
+  const handleAddTodo = async () => {
+    if (!title.trim() || saving) return;
+    setSaving(true);
+    try {
+      await addTodo(title.trim(), undefined, "short");
+      setTitle("");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -53,37 +55,54 @@ export default function LandingScreen() {
             style={[styles.primaryButton, pointerStyle ?? {}]}
             onPress={() =>
               router.push(
-                (status === "authenticated" ? "/(dashboard)/home" : "/(auth)/welcome") as any
+                (isAuthenticated ? "/(dashboard)/home" : "/(auth)/welcome") as any
               )
             }
           >
             <Text style={styles.primaryButtonText}>
-              {status === "authenticated"
-                ? t("landing.cta.dashboard")
-                : t("landing.cta.auth")}
+              {isAuthenticated ? t("landing.cta.dashboard") : t("landing.cta.auth")}
             </Text>
           </Pressable>
+          {!isAuthenticated && (
+            <Pressable
+              style={[styles.heroGhostButton, pointerStyle ?? {}]}
+              onPress={() => router.push("/(dashboard)/home" as any)}
+            >
+              <Text style={styles.heroGhostLabel}>{t("landing.cta.guest")}</Text>
+            </Pressable>
+          )}
         </Animated.View>
 
         <View style={styles.composerCard}>
           <Text style={styles.cardTitle}>{t("landing.localTitle")}</Text>
+          <Text style={styles.cardSubtitle}>{t("landing.guestHint")}</Text>
           <TextInput
             placeholder={t("landing.inputPlaceholder")}
             placeholderTextColor="rgba(17,24,39,0.4)"
             value={title}
             onChangeText={setTitle}
             style={styles.input}
-            onSubmitEditing={handleAddLocal}
+            onSubmitEditing={handleAddTodo}
           />
           <Pressable
             style={[styles.secondaryButton, pointerStyle ?? {}]}
-            onPress={handleAddLocal}
+            onPress={handleAddTodo}
+            disabled={!title.trim() || saving}
           >
-            <Text style={styles.secondaryButtonText}>{t("landing.addLocal")}</Text>
+            {saving ? (
+              <ActivityIndicator color={theme.colors.text} />
+            ) : (
+              <Text style={styles.secondaryButtonText}>{t("landing.addLocal")}</Text>
+            )}
           </Pressable>
-
+          {loading ? (
+            <ActivityIndicator
+              style={{ marginTop: 10 }}
+              color={theme.colors.primary}
+            />
+          ) : null}
           <FlatList
-            data={localTodos}
+            data={todos}
             keyExtractor={(item) => item.id}
             style={{ marginTop: 16 }}
             ListEmptyComponent={
@@ -93,7 +112,32 @@ export default function LandingScreen() {
             }
             renderItem={({ item }) => (
               <View style={styles.localItem}>
-                <Text style={styles.localItemText}>{item.title}</Text>
+                <Pressable
+                  style={[styles.localIcon, pointerStyle ?? {}]}
+                  onPress={() => toggleTodoCompletion(item.id, !item.completed)}
+                >
+                  <Feather
+                    name={item.completed ? "check-circle" : "circle"}
+                    size={18}
+                    color={item.completed ? theme.colors.success : theme.colors.muted}
+                  />
+                </Pressable>
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      styles.localItemText,
+                      item.completed && styles.localItemDone,
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
+                </View>
+                <Pressable
+                  style={[styles.localIcon, pointerStyle ?? {}]}
+                  onPress={() => trashTodo(item.id)}
+                >
+                  <Feather name="trash-2" size={16} color={theme.colors.danger} />
+                </Pressable>
               </View>
             )}
           />
@@ -161,6 +205,19 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       fontSize: 16,
       fontWeight: "700",
     },
+    heroGhostButton: {
+      marginTop: 10,
+      borderRadius: theme.radius.lg,
+      paddingVertical: 12,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.surface,
+    },
+    heroGhostLabel: {
+      fontWeight: "700",
+      color: theme.colors.text,
+    },
     composerCard: {
       flex: 1,
       backgroundColor: theme.colors.card,
@@ -178,6 +235,10 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       fontSize: 18,
       fontWeight: "800",
       color: theme.colors.text,
+    },
+    cardSubtitle: {
+      color: theme.colors.muted,
+      marginBottom: 6,
     },
     input: {
       borderWidth: 1,
@@ -211,8 +272,19 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderColor: theme.colors.border,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
     },
     localItemText: {
       color: theme.colors.text,
+      fontWeight: "600",
+    },
+    localItemDone: {
+      textDecorationLine: "line-through",
+      color: theme.colors.muted,
+    },
+    localIcon: {
+      padding: 4,
     },
   });

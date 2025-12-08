@@ -18,6 +18,7 @@ import {
   signUp,
 } from "../lib/neon/auth";
 import { ensureSchema } from "../lib/neon/client";
+import { useNotifications } from "./NotificationContext";
 
 type AuthStatus = "checking" | "authenticated" | "guest" | "error";
 
@@ -91,6 +92,7 @@ const useAuthProvider = () => {
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { notifyError, notifySuccess, notifyInfo } = useNotifications();
 
   const applySession = useCallback(async (session: SessionPayload | null) => {
     if (!session) {
@@ -126,8 +128,9 @@ const useAuthProvider = () => {
       console.error("[auth] Failed to refresh user", err);
       setStatus("error");
       setError("Connection error");
+      notifyError("Oturum doğrulanamadı. Lütfen tekrar giriş yapın.", "Bağlantı hatası");
     }
-  }, [applySession, token]);
+  }, [applySession, notifyError, token]);
 
   const handleSignIn = useCallback(
     async (username: string, password: string) => {
@@ -136,15 +139,17 @@ const useAuthProvider = () => {
       try {
         const session = await signIn(username, password);
         await applySession(session);
+        notifySuccess("Tekrar hoş geldin! Görevlerin senkronize.", "Giriş başarılı");
       } catch (err) {
         console.error("[auth] Sign in failed", err);
         setError(err instanceof Error ? err.message : "Unknown error");
+        notifyError("Giriş yapılamadı. Bilgileri kontrol et ve tekrar dene.", "Giriş hatası");
         throw err;
       } finally {
         setIsLoading(false);
       }
     },
-    [applySession]
+    [applySession, notifyError, notifySuccess]
   );
 
   const handleSignUp = useCallback(
@@ -154,15 +159,17 @@ const useAuthProvider = () => {
       try {
         const session = await signUp(username, password);
         await applySession(session);
+        notifySuccess("Hesabın hazır! Görevler senkronize edilecek.", "Kayıt başarılı");
       } catch (err) {
         console.error("[auth] Sign up failed", err);
         setError(err instanceof Error ? err.message : "Unknown error");
+        notifyError("Üyelik oluşturulamadı. Daha sonra tekrar dene.", "Kayıt hatası");
         throw err;
       } finally {
         setIsLoading(false);
       }
     },
-    [applySession]
+    [applySession, notifyError, notifySuccess]
   );
 
   const handleSignOut = useCallback(async () => {
@@ -173,9 +180,10 @@ const useAuthProvider = () => {
       console.error("[auth] revoke session failed", err);
     } finally {
       await applySession(null);
+      notifyInfo("Çıkış yapıldı. Misafir moddasın.", "Bilgi");
       setIsLoading(false);
     }
-  }, [applySession, token]);
+  }, [applySession, notifyInfo, token]);
 
   useEffect(() => {
     // Attempt to ensure the Neon schema exists early to avoid relation errors

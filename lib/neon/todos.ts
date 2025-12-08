@@ -53,13 +53,14 @@ export const createTodo = async (
   userId: string,
   title: string,
   description: string | undefined,
-  category: TodoCategory
+  category: TodoCategory,
+  completed = false
 ) => {
   await ensureSchema();
   const sql = getNeonClient();
   const rows = (await sql`
-    INSERT INTO todos (user_id, title, description, category)
-    VALUES (${userId}, ${title}, ${description ?? null}, ${category})
+    INSERT INTO todos (user_id, title, description, category, is_completed)
+    VALUES (${userId}, ${title}, ${description ?? null}, ${category}, ${completed})
     RETURNING *;
   `) as TodoRecord[];
   const [todo] = rows;

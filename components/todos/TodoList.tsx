@@ -29,6 +29,9 @@ type TodoListProps = {
 
 const pointerStyle = Platform.OS === "web" ? ({ cursor: "pointer" } as const) : null;
 
+/**
+ * Renders the primary todo list with completion/delete/share controls.
+ */
 const TodoItem = memo(
   ({
     id,
@@ -90,6 +93,8 @@ const TodoItem = memo(
     );
   }
 );
+
+TodoItem.displayName = "TodoItem";
 
 export default function TodoList({ filter = "all" }: TodoListProps) {
   const { todos, toggleTodoCompletion, trashTodo, shareTodo } = useTodos();

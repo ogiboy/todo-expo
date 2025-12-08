@@ -14,6 +14,9 @@ const colorByCategory: Record<TodoCategory, string> = {
   urgent: "#dc2626",
 };
 
+/**
+ * Displays todos that already have share codes and lets the user copy/reshare.
+ */
 export default function ShareGallery() {
   const { todos, shareTodo } = useTodos();
   const { t } = useLocale();

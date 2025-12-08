@@ -68,6 +68,11 @@ const DeletedItem = memo(
   }
 );
 
+DeletedItem.displayName = "DeletedItem";
+
+/**
+ * Shows soft-deleted todos with a restore action.
+ */
 export default function DeletedList() {
   const { deletedTodos, restoreFromTrash } = useTodos();
   const { t } = useLocale();

@@ -3,9 +3,11 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "react-native-reanimated";
 import { AuthProvider } from "../contexts/AuthContext";
+import { NotificationProvider } from "../contexts/NotificationContext";
 import { LocaleProvider } from "../contexts/LocaleContext";
 import { ThemeProvider, useTheme } from "../contexts/ThemeContext";
 import { TodoProvider } from "../contexts/TodoContext";
+import NotificationHost from "../components/notifications/NotificationHost";
 
 const ThemedStack = () => {
   const { theme } = useTheme();
@@ -24,13 +26,16 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <LocaleProvider>
-            <AuthProvider>
-              <TodoProvider>
-                <ThemedStack />
-              </TodoProvider>
-            </AuthProvider>
-          </LocaleProvider>
+          <NotificationProvider>
+            <LocaleProvider>
+              <AuthProvider>
+                <TodoProvider>
+                  <ThemedStack />
+                  <NotificationHost />
+                </TodoProvider>
+              </AuthProvider>
+            </LocaleProvider>
+          </NotificationProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
