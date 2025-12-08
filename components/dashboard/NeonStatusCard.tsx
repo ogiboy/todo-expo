@@ -3,13 +3,18 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { useLocale } from "../../contexts/LocaleContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { ensureSchema, getNeonClient } from "../../lib/neon/client";
+import { useNotifications } from "../../contexts/NotificationContext";
 
+/**
+ * Quick connectivity check card for Neon database status.
+ */
 export default function NeonStatusCard() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     "idle"
   );
   const { t } = useLocale();
   const { theme } = useTheme();
+  const { notifySuccess, notifyError } = useNotifications();
   const styles = makeStyles(theme);
   const [message, setMessage] = useState(t("neon.message.idle"));
 
@@ -31,10 +36,12 @@ export default function NeonStatusCard() {
       const count = rows.length ? Number(rows[0].count) : 0;
       setStatus("success");
       setMessage(t("neon.message.success", { count }));
+      notifySuccess("Neon bağlantısı başarılı.", "Bağlantı");
     } catch (err) {
       console.error("[neon] test failed", err);
       setStatus("error");
       setMessage(t("neon.message.error"));
+      notifyError("Neon bağlantısı kurulamadı.", "Bağlantı hatası");
     }
   };
 

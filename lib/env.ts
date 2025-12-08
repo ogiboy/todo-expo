@@ -7,15 +7,15 @@ type EnvShape = {
   blobToken: string;
 };
 
-const get = (key: string) => process.env[key] ?? "";
-
 export const env: EnvShape = {
-  databaseUrl: get("EXPO_PUBLIC_DATABASE_URL"),
-  databaseUrlUnpooled: get("EXPO_PUBLIC_DATABASE_URL_UNPOOLED"),
-  neonProjectId: get("EXPO_PUBLIC_NEON_PROJECT_ID"),
-  stackProjectId: get("EXPO_PUBLIC_STACK_PROJECT_ID"),
-  stackPublishableKey: get("EXPO_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY"),
-  blobToken: get("EXPO_PUBLIC_BLOB_READ_WRITE_TOKEN"),
+  // Use direct property access so Metro/Expo can inline these at build time
+  // for web/static builds; dynamic lookups won't be injected in the browser.
+  databaseUrl: process.env.EXPO_PUBLIC_DATABASE_URL ?? "",
+  databaseUrlUnpooled: process.env.EXPO_PUBLIC_DATABASE_URL_UNPOOLED ?? "",
+  neonProjectId: process.env.EXPO_PUBLIC_NEON_PROJECT_ID ?? "",
+  stackProjectId: process.env.EXPO_PUBLIC_STACK_PROJECT_ID ?? "",
+  stackPublishableKey: process.env.EXPO_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY ?? "",
+  blobToken: process.env.EXPO_PUBLIC_BLOB_READ_WRITE_TOKEN ?? "",
 };
 
 export const assertEnv = () => {

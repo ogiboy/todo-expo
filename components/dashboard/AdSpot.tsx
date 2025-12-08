@@ -2,6 +2,9 @@ import { Platform, StyleSheet, Text, View } from "react-native";
 import { useLocale } from "../../contexts/LocaleContext";
 import { useTheme } from "../../contexts/ThemeContext";
 
+/**
+ * Placeholder card for promo / announcement slots.
+ */
 export default function AdSpot() {
   const { t } = useLocale();
   const { theme } = useTheme();

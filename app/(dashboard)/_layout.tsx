@@ -12,7 +12,7 @@ export default function DashboardLayout() {
   const { theme } = useTheme();
 
   useEffect(() => {
-    if (status === "guest" || status === "error") {
+    if (status === "error") {
       router.replace("/landing" as any);
     }
   }, [router, status]);
@@ -27,7 +27,7 @@ export default function DashboardLayout() {
     );
   }
 
-  if (status === "guest" || status === "error") {
+  if (status === "error") {
     return <Redirect href={"/landing" as any} />;
   }
 

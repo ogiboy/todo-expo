@@ -21,6 +21,9 @@ const categories: { key: TodoCategory; labelKey: string; accent: string }[] = [
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/**
+ * Animated form for creating todos with title/description/category.
+ */
 export default function TodoComposer() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
