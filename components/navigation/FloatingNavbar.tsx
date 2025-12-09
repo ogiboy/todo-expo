@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons";
-import { usePathname, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { Feather } from '@expo/vector-icons';
+import { usePathname, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import {
   Image,
   Platform,
@@ -8,23 +8,22 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
+} from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
   useAnimatedStyle,
   useDerivedValue,
   withTiming,
-} from "react-native-reanimated";
-import { useAuth } from "../../contexts/AuthContext";
-import { useLocale } from "../../contexts/LocaleContext";
-import { useTheme } from "../../contexts/ThemeContext";
-import { useTodos } from "../../contexts/TodoContext";
+} from 'react-native-reanimated';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLocale } from '../../contexts/LocaleContext';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const navItems = [
-  { labelKey: "nav.tasks", href: "/(dashboard)/home", icon: "check-square" },
-  { labelKey: "nav.deleted", href: "/(dashboard)/deleted", icon: "trash-2" },
-  { labelKey: "nav.share", href: "/(dashboard)/share", icon: "share-2" },
+  { labelKey: 'nav.tasks', href: '/(dashboard)/home', icon: 'check-square' },
+  { labelKey: 'nav.deleted', href: '/(dashboard)/deleted', icon: 'trash-2' },
+  { labelKey: 'nav.share', href: '/(dashboard)/share', icon: 'share-2' },
 ] as const;
 
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -37,13 +36,12 @@ export default function FloatingNavbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, handleSignOut, isLoading } = useAuth();
-  const { refresh } = useTodos();
   const { t, locale, toggleLocale } = useLocale();
   const { theme, toggleMode, mode } = useTheme();
 
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const pointerStyle = useMemo(
-    () => (Platform.OS === "web" ? ({ cursor: "pointer" } as const) : null),
+    () => (Platform.OS === 'web' ? ({ cursor: 'pointer' } as const) : null),
     []
   );
 
@@ -76,7 +74,7 @@ export default function FloatingNavbar() {
   const iconStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        rotateZ: `${interpolate(progress.value, [0, 1], [0, 45])}deg`,
+        rotateZ: `${interpolate(progress.value, [0, 1], [0, 180])}deg`,
       },
     ],
   }));
@@ -89,7 +87,7 @@ export default function FloatingNavbar() {
   const handleSignOutAndRedirect = async () => {
     setOpen(false);
     await handleSignOut();
-    router.replace("/landing" as any);
+    router.replace('/landing' as any);
   };
 
   return (
@@ -97,25 +95,24 @@ export default function FloatingNavbar() {
       <View style={styles.nav}>
         <Pressable
           style={[styles.logoButton, pointerStyle ?? {}]}
-          onPress={() => handleNavigate("/(dashboard)/home")}
+          onPress={() => handleNavigate('/(dashboard)/home')}
         >
           <Image
-            source={require("../../assets/images/favicon.png")}
+            source={require('../../assets/images/favicon.png')}
             style={styles.logo}
           />
         </Pressable>
-
         <View style={styles.rightContent}>
           <Pressable
             style={[styles.iconPill, pointerStyle ?? {}]}
             onPress={toggleMode}
           >
             <Feather
-              name={mode === "dark" ? "sun" : "moon"}
+              name={mode === 'dark' ? 'sun' : 'moon'}
               size={16}
               color={theme.colors.text}
             />
-            <Text style={styles.pillLabel}>{t("nav.theme")}</Text>
+            <Text style={styles.pillLabel}>{t('nav.theme')}</Text>
           </Pressable>
           <Pressable
             style={[styles.iconPill, pointerStyle ?? {}]}
@@ -125,24 +122,27 @@ export default function FloatingNavbar() {
             <Text style={styles.pillLabel}>{locale.toUpperCase()}</Text>
           </Pressable>
 
-          <View style={styles.userChip}>
-            <Feather name="user" size={18} color={theme.colors.text} />
-            <Text style={styles.userText}>{user?.username ?? t("nav.anon")}</Text>
-          </View>
-
           <Pressable
-            style={[styles.menuButton, pointerStyle ?? {}]}
+            style={[styles.userChip, pointerStyle ?? {}]}
             onPress={() => setOpen((prev) => !prev)}
           >
+            <Feather name="user" size={18} color={theme.colors.text} />
+            <Text style={styles.userText}>
+              {user?.username ?? t('nav.anon')}
+            </Text>
             <AnimatedView style={iconStyle}>
-              <Feather name="menu" size={24} color={theme.colors.text} />
+              <Feather
+                name={open ? 'chevron-up' : 'chevron-down'}
+                size={16}
+                color={theme.colors.text}
+              />
             </AnimatedView>
           </Pressable>
         </View>
 
         {open ? (
           <AnimatedView style={[styles.dropdown, dropdownStyle]}>
-            <Text style={styles.dropdownHeading}>{t("app.title")}</Text>
+            <Text style={styles.dropdownHeading}>{t('app.title')}</Text>
             <View style={styles.links}>
               {navItems.map((item) => (
                 <Pressable
@@ -157,7 +157,11 @@ export default function FloatingNavbar() {
                   <Feather
                     name={item.icon}
                     size={18}
-                    color={pathname === item.href ? theme.colors.text : theme.colors.muted}
+                    color={
+                      pathname === item.href
+                        ? theme.colors.text
+                        : theme.colors.muted
+                    }
                   />
                   <Text
                     style={[
@@ -173,18 +177,11 @@ export default function FloatingNavbar() {
 
             <View style={styles.dropdownActions}>
               <Pressable
-                style={[styles.actionGhost, pointerStyle ?? {}]}
-                onPress={refresh}
-              >
-                <Feather name="refresh-cw" size={16} color={theme.colors.text} />
-                <Text style={styles.actionGhostText}>{t("nav.sync")}</Text>
-              </Pressable>
-              <Pressable
                 style={[styles.actionFilled, pointerStyle ?? {}]}
                 disabled={isLoading}
                 onPress={handleSignOutAndRedirect}
               >
-                <Text style={styles.actionFilledText}>{t("nav.signOut")}</Text>
+                <Text style={styles.actionFilledText}>{t('nav.signOut')}</Text>
               </Pressable>
             </View>
           </AnimatedView>
@@ -194,10 +191,10 @@ export default function FloatingNavbar() {
   );
 }
 
-const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
+const makeStyles = (theme: ReturnType<typeof useTheme>['theme']) =>
   StyleSheet.create({
     wrapper: {
-      position: "absolute",
+      position: 'absolute',
       top: 24,
       left: 20,
       right: 20,
@@ -207,14 +204,14 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       borderWidth: 1.5,
       borderColor: theme.colors.border,
       borderRadius: theme.radius.xl,
-      paddingHorizontal: 18,
-      paddingVertical: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
       backgroundColor: theme.colors.card,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
       shadowColor: theme.colors.primary,
-      shadowOpacity: theme.mode === "dark" ? 0.2 : 0.08,
+      shadowOpacity: theme.mode === 'dark' ? 0.2 : 0.08,
       shadowRadius: 16,
       shadowOffset: { width: 0, height: 8 },
     },
@@ -224,8 +221,8 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       borderRadius: theme.radius.lg,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       backgroundColor: theme.colors.surface,
     },
     logo: {
@@ -233,37 +230,29 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       height: 28,
     },
     rightContent: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
     },
     userChip: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
       borderRadius: theme.radius.lg,
       borderWidth: 1,
       borderColor: theme.colors.border,
       backgroundColor: theme.colors.surface,
     },
     userText: {
-      fontWeight: "600",
+      fontWeight: '600',
       color: theme.colors.text,
     },
-    menuButton: {
-      width: 52,
-      height: 52,
-      borderRadius: theme.radius.lg,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: theme.colors.surface,
-    },
     dropdown: {
-      position: "absolute",
+      position: 'absolute',
       right: 0,
       top: 70,
       width: 320,
@@ -274,23 +263,23 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       backgroundColor: theme.colors.card,
       shadowColor: theme.colors.primary,
       shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: theme.mode === "dark" ? 0.25 : 0.16,
+      shadowOpacity: theme.mode === 'dark' ? 0.25 : 0.16,
       shadowRadius: 20,
       elevation: 10,
       gap: 12,
     },
     dropdownHeading: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: theme.colors.text,
     },
     links: {
       gap: 10,
     },
     linkButton: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 10,
-      alignItems: "center",
+      alignItems: 'center',
       padding: 10,
       borderRadius: theme.radius.md,
       borderWidth: 1,
@@ -302,49 +291,33 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       borderColor: theme.colors.primary,
     },
     linkLabel: {
-      fontWeight: "600",
+      fontWeight: '600',
       color: theme.colors.muted,
     },
     linkLabelActive: {
       color: theme.colors.text,
     },
     dropdownActions: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 10,
-    },
-    actionGhost: {
-      flex: 1,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      paddingVertical: 12,
-      borderRadius: theme.radius.md,
-      flexDirection: "row",
-      justifyContent: "center",
-      alignItems: "center",
-      gap: 6,
-      backgroundColor: theme.colors.surface,
-    },
-    actionGhostText: {
-      fontWeight: "600",
-      color: theme.colors.text,
     },
     actionFilled: {
       flex: 1,
-      backgroundColor: theme.colors.text,
+      backgroundColor: theme.colors.danger,
       borderRadius: theme.radius.md,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 12,
       borderWidth: 1,
-      borderColor: theme.colors.text,
+      borderColor: theme.colors.danger,
     },
     actionFilledText: {
-      color: theme.colors.primaryOn,
-      fontWeight: "700",
+      color: theme.colors.surface,
+      fontWeight: '700',
     },
     iconPill: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
       paddingHorizontal: 12,
       paddingVertical: 10,
@@ -354,7 +327,7 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       backgroundColor: theme.colors.surface,
     },
     pillLabel: {
-      fontWeight: "600",
+      fontWeight: '600',
       color: theme.colors.text,
     },
   });

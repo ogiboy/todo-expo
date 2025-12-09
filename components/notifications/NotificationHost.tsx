@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown, FadeOutUp } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { useTheme } from "../../contexts/ThemeContext";
 
@@ -11,12 +12,19 @@ import { useTheme } from "../../contexts/ThemeContext";
 export default function NotificationHost() {
   const { notices, dismiss, modal, dismissModal } = useNotifications();
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const pointer = Platform.OS === "web" ? ({ cursor: "pointer" } as const) : null;
 
   return (
     <>
-      <View pointerEvents="box-none" style={styles.toastLayer}>
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.toastLayer,
+          { top: (insets.top || 0) + 16, right: 16, left: Platform.OS === "web" ? undefined : 16 },
+        ]}
+      >
         {notices.map((notice) => (
           <Animated.View
             key={notice.id}
@@ -35,6 +43,7 @@ export default function NotificationHost() {
               <Pressable
                 style={[styles.close, pointer ?? {}]}
                 onPress={() => dismiss(notice.id)}
+                accessibilityLabel="Dismiss notification"
               >
                 <Feather name="x" size={14} color={theme.colors.text} />
               </Pressable>
@@ -75,8 +84,6 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
   StyleSheet.create({
     toastLayer: {
       position: "absolute",
-      top: Platform.OS === "web" ? 24 : 12,
-      right: Platform.OS === "web" ? 24 : 12,
       left: Platform.OS === "web" ? undefined : 12,
       gap: 10,
       zIndex: 999,
@@ -88,8 +95,9 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       borderColor: theme.colors.border,
       backgroundColor: theme.colors.surface,
       shadowColor: theme.colors.text,
-      shadowOpacity: 0.08,
-      shadowRadius: 12,
+      shadowOpacity: Platform.OS === "web" ? 0.1 : 0.18,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 6 },
       minWidth: 260,
       maxWidth: 360,
       gap: 6,

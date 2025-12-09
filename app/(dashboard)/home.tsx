@@ -1,16 +1,14 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from "react-native";
 import Animated, {
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
-import AdSpot from "../../components/dashboard/AdSpot";
 import HeroCard from "../../components/dashboard/HeroCard";
 import MembershipPerks from "../../components/dashboard/MembershipPerks";
-import NeonStatusCard from "../../components/dashboard/NeonStatusCard";
 import CategoryFilter from "../../components/todos/CategoryFilter";
 import TodoComposer from "../../components/todos/TodoComposer";
 import TodoList from "../../components/todos/TodoList";
@@ -46,44 +44,48 @@ export default function HomeScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
-      <AnimatedScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: theme.spacing.xl }]}
-        showsVerticalScrollIndicator={false}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={80}
       >
-        <View style={styles.shell}>
-          <TodoComposer />
-          <MembershipPerks />
-          <Animated.View style={heroStyle}>
-            <HeroCard />
-          </Animated.View>
-          <NeonStatusCard />
-          <AdSpot />
-          <View
-            style={[
-              styles.listContainer,
-              {
-                backgroundColor: theme.colors.card,
-                borderColor: theme.colors.border,
-                shadowColor: theme.colors.primary,
-                shadowOpacity: theme.mode === "dark" ? 0.15 : 0.08,
-              },
-            ]}
-          >
-            <View style={styles.listHeader}>
-              <Text style={[styles.listTitle, { color: theme.colors.text }]}>
-                {t("todos.heading")}
-              </Text>
-              {loading && (
-                <ActivityIndicator size="small" color={theme.colors.primary} />
-              )}
+        <AnimatedScrollView
+          contentContainerStyle={[styles.content, { paddingBottom: theme.spacing.xl }]}
+          showsVerticalScrollIndicator={false}
+          onScroll={scrollHandler}
+          scrollEventThrottle={16}
+        >
+          <View style={styles.shell}>
+            <Animated.View style={heroStyle}>
+              <HeroCard />
+            </Animated.View>
+            <TodoComposer />
+            <MembershipPerks />
+            <View
+              style={[
+                styles.listContainer,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                  shadowColor: theme.colors.primary,
+                  shadowOpacity: theme.mode === "dark" ? 0.15 : 0.08,
+                },
+              ]}
+            >
+              <View style={styles.listHeader}>
+                <Text style={[styles.listTitle, { color: theme.colors.text }]}>
+                  {t("todos.heading")}
+                </Text>
+                {loading && (
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                )}
+              </View>
+              <CategoryFilter value={categoryFilter} onChange={setCategoryFilter} />
+              <TodoList filter={categoryFilter} />
             </View>
-            <CategoryFilter value={categoryFilter} onChange={setCategoryFilter} />
-            <TodoList filter={categoryFilter} />
           </View>
-        </View>
-      </AnimatedScrollView>
+        </AnimatedScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

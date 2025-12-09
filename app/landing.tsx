@@ -2,10 +2,11 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  KeyboardAvoidingView,
   ActivityIndicator,
-  FlatList,
   Platform,
   Pressable,
+  FlatList,
   StyleSheet,
   Text,
   TextInput,
@@ -46,103 +47,113 @@ export default function LandingScreen() {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
       <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
-      <View style={styles.container}>
-        <Animated.View entering={FadeInUp.springify().damping(15)} style={styles.hero}>
-          <Text style={styles.preTitle}>{t("landing.preTitle")}</Text>
-          <Text style={styles.title}>{t("landing.title")}</Text>
-          <Text style={styles.subtitle}>{t("landing.subtitle")}</Text>
-          <Pressable
-            style={[styles.primaryButton, pointerStyle ?? {}]}
-            onPress={() =>
-              router.push(
-                (isAuthenticated ? "/(dashboard)/home" : "/(auth)/welcome") as any
-              )
-            }
-          >
-            <Text style={styles.primaryButtonText}>
-              {isAuthenticated ? t("landing.cta.dashboard") : t("landing.cta.auth")}
-            </Text>
-          </Pressable>
-          {!isAuthenticated && (
-            <Pressable
-              style={[styles.heroGhostButton, pointerStyle ?? {}]}
-              onPress={() => router.push("/(dashboard)/home" as any)}
-            >
-              <Text style={styles.heroGhostLabel}>{t("landing.cta.guest")}</Text>
-            </Pressable>
-          )}
-        </Animated.View>
-
-        <View style={styles.composerCard}>
-          <Text style={styles.cardTitle}>{t("landing.localTitle")}</Text>
-          <Text style={styles.cardSubtitle}>{t("landing.guestHint")}</Text>
-          <TextInput
-            placeholder={t("landing.inputPlaceholder")}
-            placeholderTextColor="rgba(17,24,39,0.4)"
-            value={title}
-            onChangeText={setTitle}
-            style={styles.input}
-            onSubmitEditing={handleAddTodo}
-          />
-          <Pressable
-            style={[styles.secondaryButton, pointerStyle ?? {}]}
-            onPress={handleAddTodo}
-            disabled={!title.trim() || saving}
-          >
-            {saving ? (
-              <ActivityIndicator color={theme.colors.text} />
-            ) : (
-              <Text style={styles.secondaryButtonText}>{t("landing.addLocal")}</Text>
-            )}
-          </Pressable>
-          {loading ? (
-            <ActivityIndicator
-              style={{ marginTop: 10 }}
-              color={theme.colors.primary}
-            />
-          ) : null}
-          <FlatList
-            data={todos}
-            keyExtractor={(item) => item.id}
-            style={{ marginTop: 16 }}
-            ListEmptyComponent={
-              <Text style={styles.emptyHint}>
-                {t("landing.empty")}
-              </Text>
-            }
-            renderItem={({ item }) => (
-              <View style={styles.localItem}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
+      >
+        <FlatList
+          data={todos}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.container}
+          keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={
+            <>
+              <Animated.View entering={FadeInUp.springify().damping(15)} style={styles.hero}>
+                <Text style={styles.preTitle}>{t("landing.preTitle")}</Text>
+                <Text style={styles.title}>{t("landing.title")}</Text>
+                <Text style={styles.subtitle}>{t("landing.subtitle")}</Text>
                 <Pressable
-                  style={[styles.localIcon, pointerStyle ?? {}]}
-                  onPress={() => toggleTodoCompletion(item.id, !item.completed)}
+                  style={[styles.primaryButton, pointerStyle ?? {}]}
+                  onPress={() =>
+                    router.push(
+                      (isAuthenticated ? "/(dashboard)/home" : "/(auth)/welcome") as any
+                    )
+                  }
                 >
-                  <Feather
-                    name={item.completed ? "check-circle" : "circle"}
-                    size={18}
-                    color={item.completed ? theme.colors.success : theme.colors.muted}
-                  />
-                </Pressable>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={[
-                      styles.localItemText,
-                      item.completed && styles.localItemDone,
-                    ]}
-                  >
-                    {item.title}
+                  <Text style={styles.primaryButtonText}>
+                    {isAuthenticated ? t("landing.cta.dashboard") : t("landing.cta.auth")}
                   </Text>
-                </View>
-                <Pressable
-                  style={[styles.localIcon, pointerStyle ?? {}]}
-                  onPress={() => trashTodo(item.id)}
-                >
-                  <Feather name="trash-2" size={16} color={theme.colors.danger} />
                 </Pressable>
+                {!isAuthenticated && (
+                  <Pressable
+                    style={[styles.heroGhostButton, pointerStyle ?? {}]}
+                    onPress={() => router.push("/(dashboard)/home" as any)}
+                  >
+                    <Text style={styles.heroGhostLabel}>{t("landing.cta.guest")}</Text>
+                  </Pressable>
+                )}
+              </Animated.View>
+
+              <View style={styles.composerCard}>
+                <Text style={styles.cardTitle}>{t("landing.localTitle")}</Text>
+                <Text style={styles.cardSubtitle}>{t("landing.guestHint")}</Text>
+                <TextInput
+                  placeholder={t("landing.inputPlaceholder")}
+                  placeholderTextColor="rgba(17,24,39,0.4)"
+                  value={title}
+                  onChangeText={setTitle}
+                  style={styles.input}
+                  onSubmitEditing={handleAddTodo}
+                />
+                <Pressable
+                  style={[styles.secondaryButton, pointerStyle ?? {}]}
+                  onPress={handleAddTodo}
+                  disabled={!title.trim() || saving}
+                >
+                  {saving ? (
+                    <ActivityIndicator color={theme.colors.text} />
+                  ) : (
+                    <Text style={styles.secondaryButtonText}>{t("landing.addLocal")}</Text>
+                  )}
+                </Pressable>
+                {loading ? (
+                  <ActivityIndicator
+                    style={{ marginTop: 10 }}
+                    color={theme.colors.primary}
+                  />
+                ) : null}
+                {!todos.length ? (
+                  <Text style={[styles.emptyHint, { marginTop: 16 }]}>
+                    {t("landing.empty")}
+                  </Text>
+                ) : null}
               </View>
-            )}
-          />
-        </View>
-      </View>
+            </>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.localItem}>
+              <Pressable
+                style={[styles.localIcon, pointerStyle ?? {}]}
+                onPress={() => toggleTodoCompletion(item.id, !item.completed)}
+              >
+                <Feather
+                  name={item.completed ? "check-circle" : "circle"}
+                  size={18}
+                  color={item.completed ? theme.colors.success : theme.colors.muted}
+                />
+              </Pressable>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={[
+                    styles.localItemText,
+                    item.completed && styles.localItemDone,
+                  ]}
+                >
+                  {item.title}
+                </Text>
+              </View>
+              <Pressable
+                style={[styles.localIcon, pointerStyle ?? {}]}
+                onPress={() => trashTodo(item.id)}
+              >
+                <Feather name="trash-2" size={16} color={theme.colors.danger} />
+              </Pressable>
+            </View>
+          )}
+        />
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -153,7 +164,7 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       flex: 1,
     },
     container: {
-      flex: 1,
+      flexGrow: 1,
       paddingHorizontal: theme.spacing.lg,
       paddingVertical: theme.spacing.lg,
       gap: theme.spacing.lg,
