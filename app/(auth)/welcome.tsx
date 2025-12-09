@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -34,6 +35,7 @@ export default function WelcomeScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [hint, setHint] = useState('');
+  const bottomSheetRef = useRef<BottomSheet>(null);
   const { handleSignIn, handleSignUp, isLoading, error, status } = useAuth();
   const router = useRouter();
   const { t } = useLocale();
@@ -42,6 +44,7 @@ export default function WelcomeScreen() {
   const styles = makeStyles(theme);
   const pointerStyle =
     Platform.OS === 'web' ? ({ cursor: 'pointer' } as const) : null;
+  const snapPoints = useMemo(() => ['55%', '90%'], []);
 
   useEffect(() => {
     setHint(t('auth.hint.default'));
@@ -72,112 +75,127 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: 'rgba(0,0,0,0.35)' }]}>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={0}
+      <Pressable style={styles.backdrop} onPress={() => router.replace('/landing' as any)} />
+      <BottomSheet
+        ref={bottomSheetRef}
+        snapPoints={snapPoints}
+        index={0}
+        enablePanDownToClose
+        onClose={() => router.replace('/landing' as any)}
+        handleIndicatorStyle={{ backgroundColor: theme.colors.muted }}
+        backgroundStyle={{ backgroundColor: theme.colors.card }}
+        keyboardBehavior="interactive"
+        keyboardBlurBehavior="restore"
       >
-        <ScrollView
-          contentContainerStyle={[
-            styles.scroll,
-            { paddingBottom: theme.spacing.md + insets.bottom },
-          ]}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-        >
-          <Pressable
-            onPress={() => router.replace('/landing' as any)}
-            style={[styles.closeButton, pointerStyle ?? {}]}
-            accessibilityLabel="Close auth"
+        <BottomSheetView style={{ flex: 1 }}>
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
           >
-            <Feather name="x" size={20} color={theme.colors.text} />
-          </Pressable>
-
-          <Image
-            source={require('../../assets/images/favicon.png')}
-            style={styles.logo}
-          />
-
-          <View style={styles.heroCard}>
-            <Text style={styles.kicker}>{t('app.title')} — mobile</Text>
-            <Text style={styles.title}>{t('hero.title')}</Text>
-            <Text style={styles.subtitle}>{t('hero.body')}</Text>
-
-            <View style={styles.modeSwitch}>
-              {modes.map((item) => (
-                <Pressable
-                  key={item.key}
-                  onPress={() => setMode(item.key)}
-                  style={[
-                    styles.modeButton,
-                    mode === item.key && styles.modeButtonActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.modeLabel,
-                      mode === item.key && styles.modeLabelActive,
-                    ]}
-                  >
-                    {t(item.labelKey)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>{t('auth.username')}</Text>
-              <TextInput
-                value={username}
-                onChangeText={setUsername}
-                autoCapitalize="none"
-                placeholder={t('auth.username')}
-                placeholderTextColor={theme.colors.muted}
-                style={styles.input}
-              />
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>{t('auth.password')}</Text>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                placeholder="••••••••"
-                placeholderTextColor={theme.colors.muted}
-                style={styles.input}
-              />
-            </View>
-
-            <Pressable
-              onPress={onSubmit}
-              disabled={isLoading}
-              style={[styles.submit, isLoading && styles.disabled]}
+            <ScrollView
+              contentContainerStyle={[
+                styles.scroll,
+                { paddingBottom: theme.spacing.lg + insets.bottom + 10 },
+              ]}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="interactive"
             >
-              {isLoading ? (
-                <ActivityIndicator color={theme.colors.primaryOn} />
-              ) : (
-                <Text style={styles.submitText}>
-                  {mode === 'login'
-                    ? t('auth.submit.login')
-                    : t('auth.submit.signup')}
-                </Text>
-              )}
-            </Pressable>
+              <Pressable
+                onPress={() => router.replace('/landing' as any)}
+                style={[styles.closeButton, pointerStyle ?? {}]}
+                accessibilityLabel="Close auth"
+              >
+                <Feather name="x" size={20} color={theme.colors.text} />
+              </Pressable>
 
-            <Text style={styles.hint}>{error ?? hint}</Text>
+              <Image
+                source={require('../../assets/images/favicon.png')}
+                style={styles.logo}
+              />
 
-            <View style={styles.perks}>
-              <Text style={styles.perksTitle}>{t('perks.title')}</Text>
-              <Text style={styles.perkItem}>• {t('perks.item1')}</Text>
-              <Text style={styles.perkItem}>• {t('perks.item2')}</Text>
-              <Text style={styles.perkItem}>• {t('perks.item3')}</Text>
-            </View>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+              <View style={styles.heroCard}>
+                <Text style={styles.kicker}>{t('app.title')} — mobile</Text>
+                <Text style={styles.title}>{t('hero.title')}</Text>
+                <Text style={styles.subtitle}>{t('hero.body')}</Text>
+
+                <View style={styles.modeSwitch}>
+                  {modes.map((item) => (
+                    <Pressable
+                      key={item.key}
+                      onPress={() => setMode(item.key)}
+                      style={[
+                        styles.modeButton,
+                        mode === item.key && styles.modeButtonActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.modeLabel,
+                          mode === item.key && styles.modeLabelActive,
+                        ]}
+                      >
+                        {t(item.labelKey)}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+
+                <View style={styles.field}>
+                  <Text style={styles.label}>{t('auth.username')}</Text>
+                  <TextInput
+                    value={username}
+                    onChangeText={setUsername}
+                    autoCapitalize="none"
+                    placeholder={t('auth.username')}
+                    placeholderTextColor={theme.colors.muted}
+                    style={[styles.input, styles.inputSpaced]}
+                  />
+                </View>
+
+                <View style={styles.field}>
+                  <Text style={styles.label}>{t('auth.password')}</Text>
+                  <TextInput
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                    placeholder="••••••••"
+                    placeholderTextColor={theme.colors.muted}
+                    style={[styles.input, styles.inputSpaced]}
+                  />
+                </View>
+
+                <Pressable
+                  onPress={onSubmit}
+                  disabled={isLoading}
+                  style={[styles.submit, isLoading && styles.disabled]}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator color={theme.colors.primaryOn} />
+                  ) : (
+                    <Text style={styles.submitText}>
+                      {mode === 'login'
+                        ? t('auth.submit.login')
+                        : t('auth.submit.signup')}
+                    </Text>
+                  )}
+                </Pressable>
+
+                <Text style={styles.hint}>{error ?? hint}</Text>
+
+                <View style={styles.perks}>
+                  <Text style={styles.perksTitle}>{t('perks.title')}</Text>
+                  <Text style={styles.perkItem}>• {t('perks.item1')}</Text>
+                  <Text style={styles.perkItem}>• {t('perks.item2')}</Text>
+                  <Text style={styles.perkItem}>• {t('perks.item3')}</Text>
+                </View>
+              </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </BottomSheetView>
+      </BottomSheet>
     </SafeAreaView>
   );
 }
@@ -286,6 +304,9 @@ const makeStyles = (theme: ReturnType<typeof useTheme>['theme']) =>
       fontSize: 16,
       backgroundColor: theme.colors.surface,
       color: theme.colors.text,
+    },
+    inputSpaced: {
+      marginBottom: 10,
     },
     submit: {
       marginTop: 12,

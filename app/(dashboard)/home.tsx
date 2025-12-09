@@ -47,7 +47,7 @@ export default function HomeScreen() {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={80}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
       >
         <AnimatedScrollView
           contentContainerStyle={[styles.content, { paddingBottom: theme.spacing.xl }]}
