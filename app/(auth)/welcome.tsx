@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { Feather } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -10,84 +13,97 @@ import {
   Text,
   TextInput,
   View,
-} from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocale } from "../../contexts/LocaleContext";
-import { useTheme } from "../../contexts/ThemeContext";
-import { useRouter } from "expo-router";
-import { useAuth } from "../../contexts/AuthContext";
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLocale } from '../../contexts/LocaleContext';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const modes = [
-  { key: "login", labelKey: "auth.title.login" },
-  { key: "signup", labelKey: "auth.title.signup" },
+  { key: 'login', labelKey: 'auth.title.login' },
+  { key: 'signup', labelKey: 'auth.title.signup' },
 ] as const;
 
-type Mode = (typeof modes)[number]["key"];
+type Mode = (typeof modes)[number]['key'];
 
+/**
+ * Simple auth screen for sign in / sign up with keyboard avoidance.
+ */
 export default function WelcomeScreen() {
-  const [mode, setMode] = useState<Mode>("login");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [hint, setHint] = useState("");
+  const [mode, setMode] = useState<Mode>('login');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [hint, setHint] = useState('');
   const { handleSignIn, handleSignUp, isLoading, error, status } = useAuth();
   const router = useRouter();
   const { t } = useLocale();
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = makeStyles(theme);
+  const pointerStyle =
+    Platform.OS === 'web' ? ({ cursor: 'pointer' } as const) : null;
 
   useEffect(() => {
-    setHint(t("auth.hint.default"));
-    if (status === "authenticated") {
-      router.replace("/(dashboard)/home" as any);
+    setHint(t('auth.hint.default'));
+    if (status === 'authenticated') {
+      router.replace('/(dashboard)/home' as any);
     }
   }, [router, status, t]);
 
   const onSubmit = async () => {
     if (!username.trim() || !password.trim()) {
-      setHint(t("auth.hint.missing"));
+      setHint(t('auth.hint.missing'));
       return;
     }
 
     try {
-      if (mode === "login") {
+      if (mode === 'login') {
         await handleSignIn(username.trim(), password.trim());
       } else {
         await handleSignUp(username.trim(), password.trim());
       }
-      setUsername("");
-      setPassword("");
-      setHint(t("auth.hint.success"));
-      router.replace("/(dashboard)/home" as any);
+      setUsername('');
+      setPassword('');
+      setHint(t('auth.hint.success'));
+      router.replace('/(dashboard)/home' as any);
     } catch (err) {
-      setHint(
-        err instanceof Error
-          ? err.message
-          : t("neon.message.error")
-      );
+      setHint(err instanceof Error ? err.message : t('neon.message.error'));
     }
   };
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
-      <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingBottom: theme.spacing.md + insets.bottom },
+          ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
         >
+          <Pressable
+            onPress={() => router.replace('/landing' as any)}
+            style={[styles.closeButton, pointerStyle ?? {}]}
+            accessibilityLabel="Close auth"
+          >
+            <Feather name="x" size={20} color={theme.colors.text} />
+          </Pressable>
+
           <Image
-            source={require("../../assets/images/favicon.png")}
+            source={require('../../assets/images/favicon.png')}
             style={styles.logo}
           />
 
           <View style={styles.heroCard}>
-            <Text style={styles.kicker}>{t("app.title")} — mobile</Text>
-            <Text style={styles.title}>{t("hero.title")}</Text>
-            <Text style={styles.subtitle}>{t("hero.body")}</Text>
+            <Text style={styles.kicker}>{t('app.title')} — mobile</Text>
+            <Text style={styles.title}>{t('hero.title')}</Text>
+            <Text style={styles.subtitle}>{t('hero.body')}</Text>
 
             <View style={styles.modeSwitch}>
               {modes.map((item) => (
@@ -112,19 +128,19 @@ export default function WelcomeScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t("auth.username")}</Text>
+              <Text style={styles.label}>{t('auth.username')}</Text>
               <TextInput
                 value={username}
                 onChangeText={setUsername}
                 autoCapitalize="none"
-                placeholder={t("auth.username")}
+                placeholder={t('auth.username')}
                 placeholderTextColor={theme.colors.muted}
                 style={styles.input}
               />
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t("auth.password")}</Text>
+              <Text style={styles.label}>{t('auth.password')}</Text>
               <TextInput
                 value={password}
                 onChangeText={setPassword}
@@ -144,9 +160,9 @@ export default function WelcomeScreen() {
                 <ActivityIndicator color={theme.colors.primaryOn} />
               ) : (
                 <Text style={styles.submitText}>
-                  {mode === "login"
-                    ? t("auth.submit.login")
-                    : t("auth.submit.signup")}
+                  {mode === 'login'
+                    ? t('auth.submit.login')
+                    : t('auth.submit.signup')}
                 </Text>
               )}
             </Pressable>
@@ -154,10 +170,10 @@ export default function WelcomeScreen() {
             <Text style={styles.hint}>{error ?? hint}</Text>
 
             <View style={styles.perks}>
-              <Text style={styles.perksTitle}>{t("perks.title")}</Text>
-              <Text style={styles.perkItem}>• {t("perks.item1")}</Text>
-              <Text style={styles.perkItem}>• {t("perks.item2")}</Text>
-              <Text style={styles.perkItem}>• {t("perks.item3")}</Text>
+              <Text style={styles.perksTitle}>{t('perks.title')}</Text>
+              <Text style={styles.perkItem}>• {t('perks.item1')}</Text>
+              <Text style={styles.perkItem}>• {t('perks.item2')}</Text>
+              <Text style={styles.perkItem}>• {t('perks.item3')}</Text>
             </View>
           </View>
         </ScrollView>
@@ -166,26 +182,38 @@ export default function WelcomeScreen() {
   );
 }
 
-const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
+const makeStyles = (theme: ReturnType<typeof useTheme>['theme']) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
     },
     scroll: {
       flexGrow: 1,
-      alignItems: "center",
+      alignItems: 'center',
       paddingHorizontal: theme.spacing.lg,
       paddingTop: 80,
-      paddingBottom: theme.spacing.lg,
       backgroundColor: theme.colors.background,
+      gap: theme.spacing.md,
     },
     logo: {
       width: 80,
       height: 80,
       marginBottom: 20,
     },
+    closeButton: {
+      alignSelf: 'flex-end',
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.surface,
+      marginBottom: 10,
+    },
     heroCard: {
-      width: "100%",
+      width: '100%',
       maxWidth: 540,
       backgroundColor: theme.colors.card,
       borderRadius: theme.radius.xl,
@@ -194,20 +222,20 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       borderColor: theme.colors.border,
       gap: theme.spacing.md,
       shadowColor: theme.colors.primary,
-      shadowOpacity: theme.mode === "dark" ? 0.2 : 0.1,
+      shadowOpacity: theme.mode === 'dark' ? 0.2 : 0.1,
       shadowRadius: 20,
       shadowOffset: { width: 0, height: 12 },
     },
     kicker: {
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 1,
       color: theme.colors.muted,
-      fontWeight: "600",
+      fontWeight: '600',
       fontSize: 13,
     },
     title: {
       fontSize: 28,
-      fontWeight: "800",
+      fontWeight: '800',
       color: theme.colors.text,
     },
     subtitle: {
@@ -216,7 +244,7 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       lineHeight: 22,
     },
     modeSwitch: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: theme.colors.surfaceAlt,
       borderRadius: theme.radius.lg,
       padding: 4,
@@ -227,13 +255,13 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       flex: 1,
       paddingVertical: 10,
       borderRadius: theme.radius.md,
-      alignItems: "center",
+      alignItems: 'center',
     },
     modeButtonActive: {
       backgroundColor: theme.colors.primaryMuted,
     },
     modeLabel: {
-      fontWeight: "600",
+      fontWeight: '600',
       color: theme.colors.muted,
     },
     modeLabelActive: {
@@ -245,8 +273,8 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
     label: {
       fontSize: 12,
       color: theme.colors.muted,
-      textTransform: "uppercase",
-      fontWeight: "700",
+      textTransform: 'uppercase',
+      fontWeight: '700',
       letterSpacing: 0.8,
     },
     input: {
@@ -264,13 +292,13 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
       backgroundColor: theme.colors.primary,
       borderRadius: theme.radius.lg,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderWidth: 1,
       borderColor: theme.colors.border,
     },
     submitText: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: theme.colors.primaryOn,
     },
     disabled: {
@@ -286,7 +314,7 @@ const makeStyles = (theme: ReturnType<typeof useTheme>["theme"]) =>
     },
     perksTitle: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: theme.colors.text,
     },
     perkItem: {
